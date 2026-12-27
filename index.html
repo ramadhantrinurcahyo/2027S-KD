@@ -717,6 +717,10 @@ body.modal-open {
   background: #f1f5f9;
 }
 
+.btn-welcome-full {
+  width: 100%;
+}
+
 @media (max-width: 400px) {
   .welcome-modal {
     padding: 18px 16px 16px;
@@ -737,7 +741,8 @@ body.modal-open {
   aria-modal="true"
   aria-labelledby="welcome-title"
 >
-  <div class="welcome-modal">
+  <!-- Step 1: Welcome Utama -->
+  <div class="welcome-modal" id="welcome-step-1">
     <h2 id="welcome-title" class="welcome-title">Selamat belajar sayangkuuu 🥰🥰🥰.</h2>
     <p class="welcome-subtitle">Inget Nintendo Switch 2 udah nunggu hahaha</p>
 
@@ -760,6 +765,17 @@ body.modal-open {
         Belum
       </button>
     </div>
+  </div>
+
+  <!-- Step 2: Pengingat jika klik "Belum" -->
+  <div class="welcome-modal hide" id="welcome-step-2">
+    <h2 class="welcome-title">Ayo berdoa dulu jangan buru buru</h2>
+    <p class="welcome-message" style="margin-top: 12px;">
+      Tarik napas sebentar, baca doa dulu biar makin tenang dan lancar ngerjainnya.
+    </p>
+    <button type="button" class="btn-welcome-primary btn-welcome-full" onclick="tutupWelcome(true)">
+      Sudah
+    </button>
   </div>
 </div>
 
@@ -2230,13 +2246,24 @@ function downloadTemplate(){
 
 function bukaWelcome(){
   const modal=document.getElementById('welcome-screen');
+  const step1=document.getElementById('welcome-step-1');
+  const step2=document.getElementById('welcome-step-2');
   if(!modal)return;
+  if(step1)step1.classList.remove('hide');
+  if(step2)step2.classList.add('hide');
   modal.classList.remove('is-hidden');
   document.body.classList.add('modal-open');
 }
 function tutupWelcome(sudahBerdoa){
   const modal=document.getElementById('welcome-screen');
+  const step1=document.getElementById('welcome-step-1');
+  const step2=document.getElementById('welcome-step-2');
   if(!modal)return;
+  if(!sudahBerdoa){
+    if(step1)step1.classList.add('hide');
+    if(step2)step2.classList.remove('hide');
+    return;
+  }
   modal.classList.add('is-hidden');
   document.body.classList.remove('modal-open');
 }
