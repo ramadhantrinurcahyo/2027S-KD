@@ -230,17 +230,17 @@ table{min-width:620px}
   .btn{min-height:44px;padding:9px 11px}
   .btn.sm{min-height:40px;padding:7px 9px}
   .chip{min-height:38px;display:inline-flex;align-items:center}
-  .exam-head{top:0;position:relative;margin-bottom:10px;padding:9px 10px;gap:8px}
+  .exam-head{top:0;position:relative;margin-bottom:8px;padding:7px 10px;gap:6px}
   .exam-head>div:first-child{flex:1 1 100%;overflow-wrap:anywhere}
   .exam-head>.row{width:100%;justify-content:space-between;gap:6px}
   .timer{font-size:16px}
-  .exam-layout{grid-template-columns:minmax(0,1fr);gap:10px;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
-  .exam-layout>.card{padding:12px}
+  .exam-layout{grid-template-columns:minmax(0,1fr);gap:8px;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+  .exam-layout>.card{padding:10px 12px}
   .exam-layout>.card>.row:first-child{align-items:flex-start}
   .exam-layout>.card>.row:first-child>.row{gap:5px}
-  .qtext{font-size:var(--qsize);line-height:1.65;margin:12px 0}
-  .opt{gap:9px;padding:11px 10px;border-radius:10px;line-height:1.5;min-height:48px}
-  .opt-k{flex-basis:28px;width:28px;height:28px}
+  .qtext{font-size:var(--qsize);line-height:1.55;margin:8px 0}
+  .opt{gap:9px;padding:8px 10px;border-radius:10px;line-height:1.4;min-height:42px}
+  .opt-k{flex-basis:26px;width:26px;height:26px}
   .num-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
   .num-btn{height:40px;min-width:0}
   .side-panel{padding:14px;max-height:min(72dvh,620px);padding-bottom:calc(16px + env(safe-area-inset-bottom))}
@@ -360,9 +360,9 @@ h3{font-size:15px;font-weight:720;letter-spacing:-.018em}
 .field label,.field>span{font-size:12.5px;font-weight:700;color:var(--muted)}
 .field input[type=number],.field select,.field textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:10px 12px;transition:border-color .15s ease,box-shadow .15s ease}
 .field input:focus,.field select:focus,.field textarea:focus,input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 13%,transparent);outline:none}
-.exam-head{border:1px solid var(--line);border-radius:15px;background:var(--card);box-shadow:var(--shadow);padding:12px 16px}
+.exam-head{border:1px solid var(--line);border-radius:15px;background:var(--card);box-shadow:var(--shadow);padding:8px 14px;margin-bottom:10px}
 .timer{font-weight:800;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
-.exam-layout{gap:16px}
+.exam-layout{gap:12px}
 .exam-layout>.card{border-radius:17px}
 .side-panel{border-radius:17px;background:var(--card)}
 .qtext{font-weight:520;line-height:1.75;letter-spacing:0;font-size:16px}
@@ -387,7 +387,7 @@ tr:last-child td{border-bottom:0}
 /* Consistent focus, touch feedback, and readable text contrast */
 button:focus-visible,.btn:focus-visible,.chip:focus-visible,.num-btn:focus-visible,.opt:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 50%,transparent);outline-offset:3px}
 button:active,.btn:active,.chip:active,.num-btn:active{transform:scale(.985)}
-@media(min-width:1025px){.side-panel{position:sticky;top:105px;align-self:start}}
+@media(min-width:1025px){.side-panel{position:sticky;top:114px;align-self:start}}
 @media(max-width:1024px){.wrap{padding:18px 16px 32px}.topbar-in{padding:11px 16px}}
 @media(max-width:720px){
  .wrap{padding:13px 12px calc(28px + env(safe-area-inset-bottom))}
@@ -418,133 +418,348 @@ button:active,.btn:active,.chip:active,.num-btn:active{transform:scale(.985)}
 
 
 /* ==========================================================
-   EXAM WORKSPACE — viewport-aware layout and independent scroll
+   EXAM WORKSPACE — viewport-aware compact layout (A–E visible)
+   Hanya aktif saat mode ujian (.wrap:has(.exam-head)), tidak mengubah beranda
    ========================================================== */
-.exam-layout{align-items:stretch}
+.wrap:has(.exam-head){
+  padding:10px 20px 12px;
+}
+.exam-layout{align-items:stretch;gap:12px}
 .exam-layout>.card:first-child{
   display:flex;flex-direction:column;min-height:0;
-  max-height:calc(100dvh - 245px);overflow:hidden;
+  max-height:calc(100vh - 156px);
+  max-height:calc(100dvh - 156px);
+  overflow:hidden;
+  padding:12px 18px 10px;
+}
+.exam-layout>.card:first-child>.row:first-child{
+  margin-bottom:2px;
 }
 .question-scroll{
   flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
-  -webkit-overflow-scrolling:touch;padding:2px 3px 12px 0;
+  -webkit-overflow-scrolling:touch;padding:0 4px 4px 0;
   scrollbar-gutter:stable;
 }
-.question-footer{flex:0 0 auto;background:var(--card);padding-top:10px;border-top:1px solid var(--line)}
+.question-scroll .qtext{margin:8px 0 6px;line-height:1.48}
+.question-scroll>.mt{margin-top:6px!important}
+.question-scroll .fig-box{padding:6px 10px;margin:6px 0}
+.question-scroll .fig-cell{width:58px;height:58px;padding:3px}
+.question-scroll .fig-matrix{grid-template-columns:repeat(3,58px);gap:5px}
+.question-scroll .fig-matrix .fig-cell{width:58px;height:58px}
+.question-scroll .opt{
+  padding:7px 12px;
+  margin-bottom:6px;
+  gap:10px;
+  line-height:1.4;
+  border-radius:10px;
+}
+.question-scroll .opt:last-child{
+  margin-bottom:0;
+}
+.question-scroll .opt-k{
+  flex:0 0 26px;
+  width:26px;
+  height:26px;
+  font-size:12.5px;
+  border-radius:7px;
+}
+
+/* Grid 5 kolom khusus opsi figural agar langsung terlihat sejajar */
+.opts-fig-grid{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:8px;
+}
+.opts-fig-grid .opt{
+  flex-direction:column;align-items:center;justify-content:center;
+  margin-bottom:0;padding:8px 6px;gap:6px;text-align:center;
+}
+.opts-fig-grid .opt-fig{padding:2px}
+
+.question-footer{
+  flex:0 0 auto;background:var(--card);
+  padding-top:8px;border-top:1px solid var(--line);
+}
+.question-footer .desktop-exam-actions{margin-top:0!important}
+.question-footer .btn{min-height:36px;padding:6px 13px;font-size:13px}
+.question-footer .muted.small.mt{margin-top:4px!important;font-size:11.5px}
+
 .num-grid{
-  max-height:min(58dvh,560px)!important;overflow-y:auto!important;
+  max-height:min(58vh,560px)!important;
+  max-height:min(58dvh,560px)!important;
+  overflow-y:auto!important;
   overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
   scroll-behavior:auto;scrollbar-gutter:stable;padding:3px 5px 4px 2px!important;
 }
 .num-btn{scroll-margin:8px}
+
+/* Desktop & Laptop (>= 1025px) */
 @media(min-width:1025px){
-  .exam-layout>.card:first-child{max-height:calc(100dvh - 230px)}
-  .side-panel{max-height:calc(100dvh - 135px);overflow:hidden;display:flex;flex-direction:column}
+  .exam-head{
+    top:68px;
+    padding:7px 14px;
+    margin-bottom:10px;
+  }
+  .exam-layout>.card:first-child{
+    height:calc(100vh - 146px);
+    height:calc(100dvh - 146px);
+    max-height:calc(100vh - 146px);
+    max-height:calc(100dvh - 146px);
+  }
+  .side-panel{
+    top:124px;
+    height:calc(100vh - 146px);
+    height:calc(100dvh - 146px);
+    max-height:calc(100vh - 146px);
+    max-height:calc(100dvh - 146px);
+    padding:14px 16px;
+    overflow:hidden;display:flex;flex-direction:column;
+  }
   .side-panel .num-grid{flex:1 1 auto;max-height:none!important;min-height:120px}
 }
-@media(min-width:721px) and (max-width:1024px){
-  .exam-layout>.card:first-child{max-height:calc(100dvh - 245px)}
-  .side-panel{max-height:68dvh}
+
+/* Tablet Landscape (961px - 1024px) */
+@media(min-width:961px) and (max-width:1024px){
+  .wrap:has(.exam-head){padding:10px 14px 12px}
+  .exam-head{padding:7px 12px;margin-bottom:10px}
+  .exam-layout>.card:first-child,
+  .side-panel{
+    height:calc(100vh - 156px);
+    height:calc(100dvh - 156px);
+    max-height:calc(100vh - 156px);
+    max-height:calc(100dvh - 156px);
+  }
+  .side-panel{padding:14px}
+  .opts-fig-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-@media(max-width:720px){
-  .exam-layout{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+
+/* Tablet Portrait (721px - 960px) */
+@media(min-width:721px) and (max-width:960px){
+  .wrap:has(.exam-head){padding:10px 14px 12px}
+  .exam-head{padding:7px 12px;margin-bottom:10px}
   .exam-layout>.card:first-child{
-    max-height:calc(100dvh - 300px);min-height:220px;
+    max-height:calc(100vh - 190px);
+    max-height:calc(100dvh - 190px);
+  }
+  .side-panel{max-height:68vh;max-height:68dvh}
+  .opts-fig-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* HP Standar (<= 720px) */
+@media(max-width:720px){
+  .wrap:has(.exam-head){padding:8px 10px calc(16px + env(safe-area-inset-bottom))}
+  .exam-layout{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  .exam-layout>.card:first-child{
+    max-height:calc(100vh - 235px);
+    max-height:calc(100dvh - 235px);
+    min-height:240px;padding:10px 12px;
   }
   .question-scroll{padding-right:1px}
-  .question-footer{padding-top:8px}
-  .num-grid{max-height:min(52dvh,440px)!important}
-  .side-panel{display:flex;flex-direction:column;max-height:78dvh;overflow:hidden}
+  .question-scroll .fig-cell{width:54px;height:54px}
+  .question-scroll .fig-matrix{grid-template-columns:repeat(3,54px);gap:5px}
+  .question-scroll .fig-matrix .fig-cell{width:54px;height:54px}
+  .opts-fig-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .question-footer{padding-top:6px}
+  .num-grid{max-height:min(52vh,440px)!important;max-height:min(52dvh,440px)!important}
+  .side-panel{display:flex;flex-direction:column;max-height:78vh;max-height:78dvh;overflow:hidden}
   .side-panel .num-grid{flex:1 1 auto;min-height:100px}
 }
+
+/* HP Kecil (<= 380px) */
 @media(max-width:380px){
-  .exam-layout>.card:first-child{max-height:calc(100dvh - 310px)}
+  .exam-layout>.card:first-child{
+    max-height:calc(100vh - 250px);
+    max-height:calc(100dvh - 250px);
+  }
+}
+
+/* Layar sangat pendek (misal HP landscape) */
+@media(max-height:520px){
+  .exam-layout>.card:first-child{
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  .question-scroll{
+    overflow:visible!important;
+  }
 }
 
 
-/* Romantic welcoming page */
-body.welcome-locked>header,
-body.welcome-locked>main,
-body.welcome-locked>.drawer-backdrop,
-body.welcome-locked>#modalRoot,
-body.welcome-locked>#toast{visibility:hidden}
-#welcomeScreen{
-  position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
-  overflow-y:auto;padding:24px 16px;
-  background:radial-gradient(circle at 15% 15%,#fff 0,#fff7f8 34%,transparent 60%),
-             linear-gradient(145deg,#fff4f5 0%,#fce8ed 48%,#fff8ef 100%);
-  color:#65434b;
-}
-.welcome-card{
-  width:min(100%,560px);position:relative;text-align:center;padding:30px 30px 26px;
-  border:1px solid rgba(218,151,166,.35);border-radius:30px;
-  background:rgba(255,255,255,.82);box-shadow:0 22px 70px rgba(151,91,108,.16);
-  backdrop-filter:blur(10px);animation:welcomeIn .7s cubic-bezier(.2,.8,.2,1) both;
-}
-.welcome-kicker{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;
-  background:#fff0f3;color:#b65e77;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-.welcome-title{font-family:Georgia,serif;font-size:clamp(30px,7vw,43px);line-height:1.12;
-  color:#754653;margin:17px 0 8px;letter-spacing:-.04em}
-.welcome-title span{color:#d66f8b;font-style:italic}
-.welcome-subtitle{font-size:14px;line-height:1.8;color:#8a6971;max-width:410px;margin:0 auto}
-.welcome-sticker{display:block;width:min(100%,370px);height:auto;max-height:310px;object-fit:contain;
-  margin:8px auto 2px;filter:drop-shadow(0 10px 12px rgba(190,105,130,.12))}
-.welcome-note{margin:14px auto 18px;padding:15px 17px;border-radius:18px;background:#fff5f2;
-  border:1px solid #f7e2df;color:#805d5e;font-size:14px;line-height:1.75}
-.welcome-note strong{color:#b75d76}
-.welcome-question{font-family:Georgia,serif;font-size:19px;color:#85515f;margin:18px 0 12px}
-.welcome-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.welcome-btn{border:0;border-radius:14px;padding:14px 12px;font-weight:800;font-size:14px;cursor:pointer;
-  transition:transform .18s,box-shadow .18s}
-.welcome-btn:hover{transform:translateY(-2px)}
-.welcome-btn.yes{background:linear-gradient(135deg,#d97892,#c65f7d);color:white;box-shadow:0 8px 18px rgba(198,95,125,.22)}
-.welcome-btn.no{background:#fff;border:1px solid #edc8d1;color:#a45e70}
-.welcome-footer{font-size:11px;color:#b38b93;margin-top:19px;letter-spacing:.03em}
-#welcomeModal{position:fixed;inset:0;z-index:1010;display:none;align-items:center;justify-content:center;
-  padding:20px;background:rgba(71,43,52,.48);backdrop-filter:blur(5px)}
-#welcomeModal.show{display:flex}
-.welcome-modal-card{width:min(100%,390px);background:#fffaf9;border-radius:24px;padding:27px 24px;text-align:center;
-  box-shadow:0 20px 60px rgba(52,25,34,.25);animation:welcomeIn .25s ease both}
-.welcome-modal-heart{font-size:37px;line-height:1.2}
-.welcome-modal-card h2{font: bold 25px Georgia,serif;color:#9c5267;margin:12px 0 8px}
-.welcome-modal-card p{font-size:14px;line-height:1.75;color:#80666b;margin:0 0 19px}
-.welcome-modal-card .welcome-btn{width:100%}
-@keyframes welcomeIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(max-width:480px){
-  #welcomeScreen{padding:14px 12px;align-items:flex-start}
-  .welcome-card{padding:23px 18px 21px;margin:auto 0;border-radius:24px}
-  .welcome-sticker{width:min(100%,310px);max-height:260px}
-  .welcome-note{font-size:13px;padding:13px}
-  .welcome-actions{grid-template-columns:1fr}
+/* ========================================
+   Pop-up Welcoming Page (Overlay Blur)
+   ======================================== */
+body.modal-open {
+  overflow: hidden;
 }
 
+.welcome-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.welcome-backdrop.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.welcome-modal {
+  width: 100%;
+  max-width: 360px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 22px 20px 18px;
+  text-align: center;
+  color: #0f172a;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
+  transform: translateY(0) scale(1);
+  transition: transform 0.25s ease;
+}
+
+.welcome-backdrop.is-hidden .welcome-modal {
+  transform: translateY(8px) scale(0.98);
+}
+
+.welcome-title {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.welcome-subtitle {
+  margin: 0 0 14px;
+  font-size: 0.8125rem;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.welcome-photo-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.welcome-photo {
+  max-height: 110px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 10px;
+}
+
+.welcome-message {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  background: #f1f5f9;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #334155;
+}
+
+.welcome-question {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.welcome-btn-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-welcome-primary,
+.btn-welcome-secondary {
+  height: 38px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-welcome-primary {
+  background: #1e293b;
+  color: #ffffff;
+  border: 1px solid #1e293b;
+}
+
+.btn-welcome-primary:hover {
+  background: #0f172a;
+}
+
+.btn-welcome-secondary {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+}
+
+.btn-welcome-secondary:hover {
+  background: #f1f5f9;
+}
+
+@media (max-width: 400px) {
+  .welcome-modal {
+    padding: 18px 16px 16px;
+  }
+
+  .welcome-photo {
+    max-height: 96px;
+  }
+}
 </style>
 </head>
-<body class="welcome-locked">
-<section id="welcomeScreen" aria-label="Sambutan sebelum belajar">
-  <div class="welcome-card">
-    <div class="welcome-kicker">♡ a little reminder for you ♡</div>
-    <h1 class="welcome-title">Semangat <span>Belajarnya!</span></h1>
-    <p class="welcome-subtitle">Satu langkah kecil hari ini adalah bagian dari mimpi besar yang sedang kamu perjuangkan.</p>
-    <img class="welcome-sticker" src="couple-sticker.png" alt="Stiker ilustrasi pasangan tersenyum">
-    <div class="welcome-note">
-      Aku tahu kamu sedang berusaha keras. Jangan lupa istirahat, jaga kesehatan, dan awali belajar dengan berdoa.
-      <br><strong>Semoga Allah mudahkan setiap proses dan lancarkan jalan menuju cita-citamu. Aamiin. ♡</strong>
+<body class="modal-open">
+<!-- Pop-up Welcoming Page -->
+<div
+  id="welcome-screen"
+  class="welcome-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="welcome-title"
+>
+  <div class="welcome-modal">
+    <h2 id="welcome-title" class="welcome-title">Selamat belajar sayangkuuu.</h2>
+    <p class="welcome-subtitle">Inget Nintendo Switch 2 udah nunggu hahaha</p>
+
+    <div class="welcome-photo-wrap">
+      <img src="foto-kita.png" alt="Foto penyemangat" class="welcome-photo" />
     </div>
-    <div class="welcome-question">Sudah berdoa sebelum belajar?</div>
-    <div class="welcome-actions">
-      <button class="welcome-btn yes" type="button" onclick="enterStudyApp()">♡ Sudah Berdoa</button>
-      <button class="welcome-btn no" type="button" onclick="showPrayerReminder()">Belum Berdoa</button>
+
+    <p class="welcome-message">
+      Jangan lupa berdoa, jaga kesehatan, minum air putih yang cukup, dan istirahat.
+      Semoga Allah mudahkan setiap prosesmu dan beri hasil terbaik untuk yang sedang kamu usahakan.
+      <strong>Aamiin.</strong>
+    </p>
+
+    <p class="welcome-question">Berdoa dulu</p>
+    <div class="welcome-btn-group">
+      <button type="button" class="btn-welcome-primary" onclick="tutupWelcome(true)">
+        Sudah
+      </button>
+      <button type="button" class="btn-welcome-secondary" onclick="tutupWelcome(false)">
+        Belum
+      </button>
     </div>
-    <div class="welcome-footer">I believe in you · one question at a time ✿</div>
-  </div>
-</section>
-<div id="welcomeModal" role="dialog" aria-modal="true" aria-labelledby="prayerModalTitle">
-  <div class="welcome-modal-card">
-    <div class="welcome-modal-heart">🤍</div>
-    <h2 id="prayerModalTitle">Eits, berdoa dulu ya!</h2>
-    <p>Jangan buru-buru, sayang. Luangkan sebentar untuk berdoa. Semoga diberi kemudahan memahami materi, ketenangan, dan hasil terbaik dari setiap usaha.</p>
-    <button class="welcome-btn yes" type="button" onclick="enterStudyApp()">Sudah Berdoa, Yuk Belajar ♡</button>
   </div>
 </div>
 
@@ -1728,7 +1943,7 @@ function renderExam(){
         <div class="question-scroll" id="questionScroll">
           <div class="qtext">${esc(q.q)}</div>
           ${renderFigStim(q.fig)}
-          <div class="mt">
+          <div class="${q.opts.some(o=>o.fig)?'opts-fig-grid mt':'mt'}">
           ${q.opts.map((o,i)=>{
             let cls='opt';
             if(isChk){
@@ -2013,17 +2228,17 @@ function downloadTemplate(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(tpl,null,2)],{type:'application/json'}));a.download='template-soal-skd.json';a.click();
 }
 
-
-function showPrayerReminder(){
-  const modal=document.getElementById('welcomeModal');
-  if(modal) modal.classList.add('show');
+function bukaWelcome(){
+  const modal=document.getElementById('welcome-screen');
+  if(!modal)return;
+  modal.classList.remove('is-hidden');
+  document.body.classList.add('modal-open');
 }
-function enterStudyApp(){
-  const modal=document.getElementById('welcomeModal');
-  const screen=document.getElementById('welcomeScreen');
-  if(modal) modal.classList.remove('show');
-  if(screen) screen.remove();
-  document.body.classList.remove('welcome-locked');
+function tutupWelcome(sudahBerdoa){
+  const modal=document.getElementById('welcome-screen');
+  if(!modal)return;
+  modal.classList.add('is-hidden');
+  document.body.classList.remove('modal-open');
 }
 
 loadState();
