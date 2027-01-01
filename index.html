@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f6f7">
+<title>SKD CPNS 2026 — Tryout &amp; Latihan</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="modal-open">
+<!-- Pop-up Welcoming Page -->
+<div
+  id="welcome-screen"
+  class="welcome-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="welcome-title"
+>
+  <!-- Step 1: Welcome Utama -->
+  <div class="welcome-modal" id="welcome-step-1">
+    <h2 id="welcome-title" class="welcome-title">Selamat belajar sayangkuuu 🥰🥰🥰.</h2>
+    <p class="welcome-subtitle">Inget Nintendo Switch 2 udah nunggu hahaha</p>
+
+    <div class="welcome-photo-wrap">
+      <img src="couple-sticker.png" alt="Foto penyemangat" class="welcome-photo" onerror="this.parentElement.style.display='none'" />
+    </div>
+
+    <p class="welcome-message">
+      Jangan lupa berdoa, jaga kesehatan, minum air putih yang cukup, dan istirahat.
+      Semoga Allah mudahkan setiap prosesmu dan beri hasil terbaik untuk yang sedang kamu usahakan.
+      <strong>Aamiin.</strong>
+    </p>
+
+    <p class="welcome-question">Berdoa dulu</p>
+    <div class="welcome-btn-group">
+      <button type="button" id="welcome-yes-1" class="btn-welcome-primary" onclick="tutupWelcome(true)">
+        Sudah
+      </button>
+      <button type="button" class="btn-welcome-secondary" onclick="tutupWelcome(false)">
+        Belum
+      </button>
+    </div>
+  </div>
+
+  <!-- Step 2: Pengingat jika klik "Belum" -->
+  <div class="welcome-modal hide" id="welcome-step-2">
+    <h2 id="welcome-title-2" class="welcome-title">Ayo berdoa dulu jangan buru buru</h2>
+    <p class="welcome-message" style="margin-top: 12px;">
+      Tarik napas sebentar, baca doa dulu biar makin tenang dan lancar ngerjainnya.
+    </p>
+    <button type="button" id="welcome-yes-2" class="btn-welcome-primary btn-welcome-full" onclick="tutupWelcome(true)">
+      Sudah
+    </button>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <button class="brand" onclick="go('home')" aria-label="Beranda SKD CPNS">
+      <span class="brand-badge">S<span>.</span></span><span class="brand-name">SKD Tryout<small>CPNS 2026</small></span>
+    </button>
+    <nav class="nav" id="mainNav" aria-label="Navigasi utama">
+      <button data-view="home" class="active" onclick="go('home')">Beranda</button>
+      <button data-view="packages" onclick="go('packages')">Tryout CAT</button>
+      <button data-view="drill" onclick="go('drill')">Drill</button>
+      <button data-view="custom" onclick="go('custom')">Latihan Kustom</button>
+      <button data-view="history" onclick="go('history')">Riwayat</button>
+      <button data-view="bank" onclick="go('bank')">Bank Soal</button>
+    </nav>
+    <button class="btn sm theme-btn" onclick="toggleTheme()" id="themeBtn" title="Ganti tema" aria-label="Ganti tema">Gelap</button>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<div class="drawer-backdrop" id="drawerBg" onclick="toggleDrawer(false)"></div>
+<div id="modalRoot"></div>
+<div id="toast" class="toast hide" role="status" aria-live="polite"></div>
+<script src="bank-twk.js"></script>
+<script src="bank-drill-twk.js"></script>
+<script src="bank-tiu.js"></script>
+<script src="bank-drill-tiu.js"></script>
+<script src="bank-tkp.js"></script>
+<script src="bank-drill-tkp.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
