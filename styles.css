@@ -817,3 +817,31 @@ body.exam-view{
  .exam-view .exam-head>div:first-child{flex:1 1 auto}
  .exam-view .exam-head>.row{flex:0 0 auto;width:auto}
 }
+
+/* Navigation scroll fix: stretch the desktop panel to the existing exam row.
+   Overrides the earlier align-self:start rule at widths above 1024px. */
+@media (min-width:961px){
+  .exam-view .exam-layout{
+    grid-template-rows:minmax(0,1fr);
+  }
+  .exam-view .side-panel{
+    align-self:stretch;
+    height:100%;
+    max-height:100%;
+    min-height:0;
+  }
+}
+.exam-view #questionNavScroll{
+  min-height:0;
+  overflow-y:scroll;
+  overflow-x:hidden;
+  overscroll-behavior-y:contain;
+  scrollbar-gutter:stable;
+  scrollbar-width:thin;
+  scrollbar-color:var(--muted) var(--bg);
+  -webkit-overflow-scrolling:touch;
+}
+.exam-view #questionNavScroll::-webkit-scrollbar{width:8px}
+.exam-view #questionNavScroll::-webkit-scrollbar-track{background:var(--bg);border-radius:8px}
+.exam-view #questionNavScroll::-webkit-scrollbar-thumb{background:var(--muted);border:2px solid var(--bg);border-radius:8px}
+.exam-view #questionNavScroll::-webkit-scrollbar-thumb:hover{background:var(--accent)}
