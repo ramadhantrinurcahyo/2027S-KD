@@ -256,7 +256,7 @@ function buildCustomPool(cfg){
 /* =====================================================================
    7. UI HELPERS, MODAL KONFIRMASI (TANPA alert/confirm), NAVIGASI
    ===================================================================== */
-let VIEW='home', TIMER_INT=null, LAST_RESULT=null, NAV_FILTER='all';
+let VIEW='home', TIMER_INT=null, LAST_RESULT=null, NAV_FILTER='all', NAV_SCROLL=0;
 const app=document.getElementById('app');
 
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.remove('hide');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.add('hide'),2800)}
@@ -290,7 +290,7 @@ function toggleTheme(){
   saveState();
 }
 function go(v){
-  if(VIEW==='exam'&&v!=='exam')stopTimer();
+  if(VIEW==='exam'&&v!=='exam'){stopTimer();NAV_SCROLL=document.getElementById('questionNavScroll')?.scrollTop||0;}
   toggleDrawer(false);
   VIEW=v;
   document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
@@ -314,14 +314,14 @@ function beginSession(meta,questions){
     durationSec:meta.durationSec,remainSec:meta.durationSec,paused:false,passMode:STATE.passMode,
     questions,answers:{},ragu:{},checked:{},idx:0,startedAt:Date.now()
   };
-  NAV_FILTER='all';REV_FILTER='all';saveState();VIEW='exam';
+  NAV_FILTER='all';NAV_SCROLL=0;REV_FILTER='all';saveState();VIEW='exam';
   document.querySelectorAll('#mainNav button').forEach(b=>b.classList.remove('active'));
   startTimer();render();
 }
 function startPackage(n,mins=100){
   startSession({title:`Tryout CAT Paket ${String(n).padStart(2,'0')}`,kind:'full',pkgNo:n,mode:'exam',durationSec:mins*60},buildPackage(n));
 }
-function resumeSession(){if(!STATE.activeSession)return;VIEW='exam';document.querySelectorAll('#mainNav button').forEach(b=>b.classList.remove('active'));startTimer();render();window.scrollTo(0,0)}
+function resumeSession(){if(!STATE.activeSession)return;VIEW='exam';document.querySelectorAll('#mainNav button').forEach(b=>b.classList.remove('active'));startTimer();document.body.classList.add('exam-view');renderExam({ensureCurrent:true,resetQuestion:true})}
 function startTimer(){
   stopTimer();
   const s=STATE.activeSession;
@@ -526,8 +526,36 @@ function renderCustom(){
   <button class="btn primary block-btn" ${total===0?'disabled':''} onclick="__launchCustom()">Mulai latihan →</button></aside></div>`;
 }
 
-function renderExam(){
+// Render separate paragraphs, keeping both the original question text and TIU math rendering.
+function renderQuestionText(q){
+  return String(q.q).split(/\n[ \t]*\n+/).map(p=>'<p>'+renderMathText(p,q.group)+'</p>').join('');
+}
+function setNavFilter(filter){
+  NAV_FILTER=filter;
+  renderExam({resetNav:true,focusFilter:filter});
+}
+function goQuestion(i,fromNav=false){
+  const s=STATE.activeSession;if(!s||!Number.isInteger(i)||i<0||i>=s.questions.length)return;
+  s.idx=i;saveState();
+  renderExam({resetQuestion:true,closeDrawer:fromNav,ensureCurrent:!fromNav,focusNumber:fromNav?i:null});
+}
+// Keep each panel's scroll independent of the rest of the document.
+function revealNavQuestion(scroll,i){
+  const btn=document.getElementById('navQ-'+i);
+  if(!scroll||!btn||typeof btn.getBoundingClientRect!=='function')return;
+  const bounds=scroll.getBoundingClientRect(), target=btn.getBoundingClientRect();
+  if(target.top<bounds.top+4)scroll.scrollTop+=target.top-bounds.top-4;
+  else if(target.bottom>bounds.bottom-4)scroll.scrollTop+=target.bottom-bounds.bottom+4;
+}
+function renderExam({resetQuestion=false,resetNav=false,closeDrawer=false,ensureCurrent=false,focusNumber=null,focusFilter=null,showExplanation=false}={}){
   const s=STATE.activeSession;if(!s)return go('home');
+  const oldNav=document.getElementById('questionNavScroll'), oldBody=document.getElementById('questionScroll');
+  const oldPanel=document.getElementById('sidePanel');
+  const drawerWasOpen=!!oldPanel?.classList.contains('open');
+  const navTop=resetNav?0:(oldNav?.scrollTop??NAV_SCROLL);
+  const bodyTop=resetQuestion?0:(oldBody?.scrollTop??0);
+  const previousIndex=oldBody?.dataset?.questionIndex;
+  const questionChanged=previousIndex!==undefined&&Number(previousIndex)!==s.idx;
   const q=s.questions[s.idx], sel=s.answers[s.idx], isChk=!!s.checked[s.idx], isBmk=!!STATE.bookmarks[q.id];
   const ansCount=Object.keys(s.answers).length, raguCount=Object.keys(s.ragu).filter(k=>s.ragu[k]).length;
   document.documentElement.style.setProperty('--qsize',STATE.qSize+'px');
@@ -538,6 +566,10 @@ function renderExam(){
     if(NAV_FILTER==='empty')return s.answers[i]===undefined;
     return true;
   });
+  const navGroups=['TWK','TIU','TKP'].map(group=>{
+    const all=s.questions.map((question,i)=>question.group===group?i:-1).filter(i=>i>=0);
+    return {group,all,indices:navIndices.filter(i=>s.questions[i].group===group),answered:all.filter(i=>s.answers[i]!==undefined).length};
+  }).filter(g=>g.all.length);
   app.innerHTML=`
     <div class="exam-head">
       <div><b>${esc(s.title)}</b> <span class="muted small">· ${ansCount}/${s.questions.length} terisi${raguCount?` · ${raguCount} ragu`:''}</span></div>
@@ -551,8 +583,8 @@ function renderExam(){
 
     <div class="exam-progress" role="progressbar" aria-label="Progres menjawab" aria-valuenow="${ansCount}" aria-valuemin="0" aria-valuemax="${s.questions.length}"><span style="width:${100*ansCount/s.questions.length}%"></span></div>
     <div class="exam-layout">
-      <div class="card">
-        <div class="row between">
+      <section class="card question-card" aria-label="Soal dan pilihan jawaban">
+        <div class="row between question-header">
           <div class="row">
             <span class="pill">No. ${s.idx+1} / ${s.questions.length}</span>
             <span class="pill ${q.group.toLowerCase()}">${q.group}</span>
@@ -564,10 +596,11 @@ function renderExam(){
             <button class="btn sm ${isBmk?'warn':''}" onclick="toggleBookmark('${q.id}')">${isBmk?'★':'☆'}</button>
           </div>
         </div>
-        <div class="qtext">${renderMathText(q.q,q.group)}</div>
+        <div class="question-scroll" id="questionScroll" data-question-index="${s.idx}" tabindex="0" role="region" aria-label="Isi soal nomor ${s.idx+1}">
+        <div class="qtext">${renderQuestionText(q)}</div>
         ${renderNumTable(q.table)}
         ${renderFigStim(q.fig)}
-        <div class="mt ${q.opts.every(o=>o.fig)?'fig-option-list':''}">
+        <div class="question-options ${q.opts.every(o=>o.fig)?'fig-option-list':''}">
           ${q.opts.map((o,i)=>{
             let cls='opt';
             if(isChk){
@@ -580,8 +613,10 @@ function renderExam(){
             </button>`;
           }).join('')}
         </div>
-        ${isChk?`<div class="exp-box"><b>Pembahasan:</b> ${renderMathText(q.exp,q.group)}${renderDrillSources(q)}</div>`:''}
-        <div class="row between mt2 desktop-exam-actions">
+        ${isChk?`<div class="exp-box" id="liveExplanation"><b>Pembahasan:</b> ${renderMathText(q.exp,q.group)}${renderDrillSources(q)}</div>`:''}
+        </div>
+        <div class="question-footer desktop-exam-actions">
+        <div class="row between">
           <button class="btn" ${s.idx===0?'disabled':''} onclick="moveQ(-1)">← Sebelumnya</button>
           <div class="row">
             <button class="btn ${s.ragu[s.idx]?'warn':''}" onclick="toggleRagu()">${s.ragu[s.idx]?'✓ Ragu-Ragu':'? Ragu-Ragu'}</button>
@@ -589,22 +624,34 @@ function renderExam(){
             <button class="btn primary" onclick="${s.idx<s.questions.length-1?'moveQ(1)':'finishExam(false)'}">${s.idx<s.questions.length-1?'Selanjutnya →':'Selesai &amp; Nilai'}</button>
           </div>
         </div>
-        <div class="muted small mt desktop-exam-actions">Pintasan: <span class="kbd">A–E</span> pilih · <span class="kbd">←</span>/<span class="kbd">→</span> pindah · <span class="kbd">R</span> ragu · <span class="kbd">Shift+B</span> tandai${s.mode==='practice'?' · <span class="kbd">Enter</span> cek':''}</div>
-      </div>
-
-      <aside class="card side-panel" id="sidePanel">
-        <div class="row between mb"><b>Navigasi Soal (${ansCount}/${s.questions.length})</b><button class="btn sm drawer-toggle" onclick="toggleDrawer(false)">Tutup</button></div>
-        <div class="bar mb"><span style="width:${Math.round(ansCount/s.questions.length*100)}%"></span></div>
-        <div class="chip-group mb">
-          ${[['all','Semua'],['empty','Kosong'],['ans','Terjawab'],['ragu','Ragu']].map(([k,l])=>`<span class="chip ${NAV_FILTER===k?'on':''}" style="padding:4px 8px;font-size:12px" onclick="NAV_FILTER='${k}';renderExam()">${l}</span>`).join('')}
+        <div class="muted small exam-shortcuts">Pintasan: <span class="kbd">A–E</span> pilih · <span class="kbd">←</span>/<span class="kbd">→</span> pindah · <span class="kbd">R</span> ragu · <span class="kbd">Shift+B</span> tandai${s.mode==='practice'?' · <span class="kbd">Enter</span> cek':''}</div>
         </div>
-        <div class="num-grid" style="max-height:380px;overflow:auto;padding-right:2px">
-          ${navIndices.map(i=>{
-            const c=['num-btn'];
-            if(s.ragu[i])c.push('ragu');else if(s.answers[i]!==undefined)c.push('ans');
-            if(i===s.idx)c.push('cur');
-            return `<button class="${c.join(' ')}" onclick="STATE.activeSession.idx=${i};saveState();toggleDrawer(false);renderExam();window.scrollTo(0,0)">${i+1}</button>`;
-          }).join('')}
+      </section>
+
+      <aside class="card side-panel" id="sidePanel" aria-label="Navigasi soal">
+        <div class="row between nav-title"><b>Navigasi Soal (${ansCount}/${s.questions.length})</b><button class="btn sm drawer-toggle" onclick="toggleDrawer(false)">Tutup</button></div>
+        <div class="bar nav-progress"><span style="width:${Math.round(ansCount/s.questions.length*100)}%"></span></div>
+        <div class="chip-group nav-filters" aria-label="Filter status soal">
+          ${[['all','Semua'],['empty','Kosong'],['ans','Terjawab'],['ragu','Ragu']].map(([k,l])=>`<button id="navFilter-${k}" class="chip ${NAV_FILTER===k?'on':''}" aria-pressed="${NAV_FILTER===k}" onclick="setNavFilter('${k}')">${l}</button>`).join('')}
+        </div>
+        <div class="question-nav-scroll" id="questionNavScroll" tabindex="0" role="region" aria-label="Daftar nomor soal per kategori">
+          ${navGroups.filter(g=>g.indices.length).map(({group,indices,all,answered})=>`
+          <section class="nav-category" aria-label="${group}" data-nav-group="${group}">
+            <div class="nav-category-head">
+              <span class="nav-category-name ${group.toLowerCase()}">${group}</span>
+              <span>${answered}/${all.length} terisi</span>
+            </div>
+            <div class="num-grid">
+              ${indices.map(i=>{
+                const c=['num-btn'];
+                if(s.ragu[i])c.push('ragu');else if(s.answers[i]!==undefined)c.push('ans');
+                if(i===s.idx)c.push('cur');
+                const status=s.ragu[i]?'ragu-ragu':s.answers[i]!==undefined?'terjawab':'kosong';
+                return `<button id="navQ-${i}" class="${c.join(' ')}" aria-label="Soal ${i+1}, ${group}, ${status}" ${i===s.idx?'aria-current="step"':''} onclick="goQuestion(${i},true)">${i+1}</button>`;
+              }).join('')}
+            </div>
+          </section>`).join('')}
+          ${!navIndices.length?'<p class="nav-empty muted small">Tidak ada soal dengan status ini.</p>':''}
         </div>
       </aside>
     </div>
@@ -616,12 +663,26 @@ function renderExam(){
       <button class="btn primary" onclick="${s.idx<s.questions.length-1?'moveQ(1)':'finishExam(false)'}">${s.idx<s.questions.length-1?'Lanjut →':'Selesai'}</button>
     </div>
   `;
+  const nav=document.getElementById('questionNavScroll'), body=document.getElementById('questionScroll');
+  // DOM has been rebuilt, so restore offsets synchronously, before paint.
+  if(nav)nav.scrollTop=navTop;
+  if(body)body.scrollTop=questionChanged?0:bodyTop;
+  if(closeDrawer)toggleDrawer(false);
+  else if(drawerWasOpen)toggleDrawer(true);
+  if(ensureCurrent||!oldNav)revealNavQuestion(nav,s.idx);
+  if(nav)NAV_SCROLL=nav.scrollTop||0;
+  if(focusNumber!==null&&!drawerWasOpen)document.getElementById('navQ-'+focusNumber)?.focus({preventScroll:true});
+  if(focusFilter)document.getElementById('navFilter-'+focusFilter)?.focus({preventScroll:true});
+  if(showExplanation&&body&&typeof body.getBoundingClientRect==='function'){
+    const explanation=document.getElementById('liveExplanation');
+    if(explanation)body.scrollTop+=explanation.getBoundingClientRect().top-body.getBoundingClientRect().top-8;
+  }
 }
 function pickOpt(i){const s=STATE.activeSession;if(!s||s.checked[s.idx]||!Number.isInteger(i)||i<0||i>=5)return;s.answers[s.idx]=i;saveState();renderExam()}
-function moveQ(d){const s=STATE.activeSession;if(!s)return;s.idx=Math.max(0,Math.min(s.questions.length-1,s.idx+d));saveState();renderExam();window.scrollTo({top:0,behavior:'smooth'})}
+function moveQ(d){const s=STATE.activeSession;if(!s)return;const i=Math.max(0,Math.min(s.questions.length-1,s.idx+d));if(i!==s.idx)goQuestion(i)}
 function toggleRagu(){const s=STATE.activeSession;if(!s)return;s.ragu[s.idx]=!s.ragu[s.idx];saveState();renderExam()}
 function toggleBookmark(id){if(STATE.bookmarks[id])delete STATE.bookmarks[id];else STATE.bookmarks[id]=true;saveState();renderExam()}
-function checkNow(){const s=STATE.activeSession;if(!s||s.answers[s.idx]===undefined)return;s.checked[s.idx]=true;saveState();renderExam()}
+function checkNow(){const s=STATE.activeSession;if(!s||s.answers[s.idx]===undefined)return;s.checked[s.idx]=true;saveState();renderExam({showExplanation:true})}
 
 document.addEventListener('keydown',e=>{
   if(document.getElementById('modalRoot').innerHTML){if(e.key==='Escape')closeModal();return}
